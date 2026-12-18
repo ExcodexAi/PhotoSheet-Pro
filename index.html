@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="cyan" data-animations="on" data-performance="off">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PhotoSheet Pro — All-in-One Photo Sheet Maker</title>
+    <meta
+      name="description"
+      content="Fast, free, offline-capable passport, ID, and photo print sheet maker with exact millimeter printing, 300 DPI cropping editor, webcam capture, borders, cut marks, drag-and-drop, and paste."
+    />
+    <meta property="og:title" content="PhotoSheet Pro — All-in-One Photo Sheet Maker" />
+    <meta
+      property="og:description"
+      content="Fast, free, offline-capable passport, ID, and photo print sheet maker with exact millimeter printing, 300 DPI cropping editor, webcam capture, borders, cut marks, drag-and-drop, and paste."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./assets/css/style.css" />
+  </head>
+  <body data-bg-mode="aurora">
+    <!-- Lightweight GPU-Accelerated Animated Background -->
+    <div class="bg-stage no-print" aria-hidden="true">
+      <div id="aurora-parallax" class="aurora-parallax">
+        <div class="aurora-orb orb-1"></div>
+        <div class="aurora-orb orb-2"></div>
+        <div class="aurora-orb orb-3"></div>
+      </div>
+      <div class="light-wave"></div>
+      <div class="bg-grid-overlay"></div>
+      <canvas id="solar-canvas" aria-hidden="true"></canvas>
+      <canvas id="bg-particles"></canvas>
+      <div id="cursor-light" class="cursor-light"></div>
+    </div>
+
+    <div class="app-shell">
+      <!-- Top Navigation Bar -->
+      <header class="topbar no-print">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+          </div>
+          <span class="brand-name">PhotoSheet Pro</span>
+        </div>
+
+        <div id="status-strip" class="status-strip" aria-live="polite">
+          <strong>A4</strong><span class="sep">·</span><span>35×45 mm</span><span class="sep">·</span><span>0 photos</span>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="icon-group hide-sm">
+            <button id="undo-btn" class="btn btn-icon" type="button" title="Undo (Ctrl+Z)" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+            </button>
+            <button id="redo-btn" class="btn btn-icon" type="button" title="Redo (Ctrl+Y)" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+            </button>
+          </div>
+
+          <button id="top-toggle-paper-btn" class="btn btn-sm" type="button" title="Show or hide screen paper preview" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="top-paper-label">Hide Paper</span>
+          </button>
+
+          <button id="toggle-bg-btn" class="btn btn-sm" type="button" title="Switch animated background">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            <span id="bg-label" class="hide-sm">Aurora</span>
+          </button>
+
+          <button id="open-shortcuts-btn" class="btn btn-icon hide-sm" type="button" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </button>
+
+          <button id="open-settings-btn" class="btn btn-icon" type="button" title="Settings" aria-label="Open Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+
+          <button id="top-print-btn" class="btn btn-primary btn-sm" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Print</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="workspace">
+        <div id="canvas-viewport" class="canvas-viewport custom-scroll">
+          <div id="paper-hidden-card" class="paper-hidden-card hidden no-print">
+            <div class="solar-hud-bar">
+              <div class="solar-hud-meta">
+                <span class="solar-hud-title">Interactive Solar System · Drag / Pinch / Tap</span>
+                <span id="hidden-summary" class="solar-hud-sub">Your photos stay ready for instant printing.</span>
+              </div>
+              <div class="icon-group">
+                <button id="solar-zoom-out-btn" class="btn btn-icon btn-sm" type="button" title="Zoom out space">−</button>
+                <span id="solar-zoom-readout" class="dock-zoom-readout" style="min-width:44px;" title="Reset view">100%</span>
+                <button id="solar-zoom-in-btn" class="btn btn-icon btn-sm" type="button" title="Zoom in space">+</button>
+              </div>
+              <button id="solar-reset-btn" class="btn btn-sm" type="button" title="Reset camera">Reset</button>
+              <label class="solar-speed-wrap" title="Orbit speed">
+                <span>Speed</span>
+                <input id="solar-speed-slider" class="slider" type="range" min="0.2" max="3" step="0.1" value="1" />
+              </label>
+              <button id="solar-pause-btn" class="btn btn-sm" type="button">Pause</button>
+              <button id="solar-orbits-btn" class="btn btn-sm" type="button">Orbits On</button>
+              <button id="solar-labels-btn" class="btn btn-sm" type="button">Labels On</button>
+              <button id="hidden-show-paper-btn" class="btn btn-primary btn-sm" type="button">Show Paper</button>
+              <button id="hidden-print-btn" class="btn btn-sm" type="button">Print</button>
+            </div>
+          </div>
+
+          <div id="solar-planet-info" class="solar-planet-info hidden no-print">
+            <div>
+              <div id="solar-planet-name" class="solar-planet-name">Earth</div>
+              <div id="solar-planet-stats" class="solar-planet-stats">12,742 km · 1.00 AU · 365 days · 1 moon</div>
+            </div>
+            <button id="solar-planet-close" class="btn btn-icon btn-sm" type="button" title="Close info">✕</button>
+          </div>
+
+          <div class="canvas-inner">
+            <div id="pages-scaler" class="pages-scaler"></div>
+          </div>
+        </div>
+
+        <button id="sidebar-open-fab" class="btn btn-primary sidebar-open-fab hidden no-print" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          Controls
+        </button>
+
+        <div id="sidebar-backdrop" class="sidebar-backdrop no-print"></div>
+
+        <!-- Collapsible Controls Sidebar -->
+        <aside id="sidebar" class="sidebar no-print" aria-label="Sheet controls sidebar">
+          <div class="sidebar-tabs">
+            <div class="tab-strip" role="tablist">
+              <button class="tab-btn active" type="button" data-tab-target="upload" role="tab">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Upload
+              </button>
+              <button class="tab-btn" type="button" data-tab-target="layout" role="tab">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                Layout
+              </button>
+              <button class="tab-btn" type="button" data-tab-target="style" role="tab">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                Style
+              </button>
+              <button class="tab-btn" type="button" data-tab-target="export" role="tab">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export
+              </button>
+            </div>
+            <button id="sidebar-close-btn" class="btn btn-icon" type="button" title="Collapse sidebar" aria-label="Collapse sidebar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+
+          <div class="sidebar-body custom-scroll">
+            <input id="multi-file-input" class="hidden" type="file" accept="image/*" multiple />
+            <input id="single-file-input" class="hidden" type="file" accept="image/*" />
+            <input id="replace-file-input" class="hidden" type="file" accept="image/*" />
+            <input id="preset-file-input" class="hidden" type="file" accept="application/json,.json" />
+
+            <!-- UPLOAD TAB -->
+            <div id="tab-upload" class="tab-pane active">
+              <div class="section-card">
+                <div class="section-title">
+                  <span>Upload Photos</span>
+                  <span class="section-meta">Serial Order</span>
+                </div>
+
+                <div>
+                  <label class="field-label" for="duplicate-count">Duplicates (N total copies)</label>
+                  <select id="duplicate-count" class="field-select">
+                    <option value="1">1 (Original only)</option>
+                    <option value="2" selected>2 (Original +1)</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="8">8</option>
+                    <option value="10">10</option>
+                    <option value="12">12</option>
+                  </select>
+                </div>
+
+                <button id="multi-upload-btn" class="btn btn-emerald btn-block" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Choose Photos (2× each)</span>
+                </button>
+
+                <button id="single-upload-btn" class="btn btn-violet btn-block" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                  <span>Add Single Photo</span>
+                </button>
+
+                <button id="open-camera-btn" class="btn btn-block" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  <span>Capture from Camera</span>
+                </button>
+
+                <button id="open-editor-direct-btn" class="btn btn-primary btn-block" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                  <span>Edit / Adjust Photo</span>
+                </button>
+              </div>
+
+              <div class="section-card">
+                <div class="section-title"><span>Batch Actions</span></div>
+                <button id="quick-fill-btn" class="btn btn-amber btn-block" type="button" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                  Auto-Fill Empty Sheet Slots
+                </button>
+                <div class="shortcut-list" style="margin-top:4px;">
+                  <div class="shortcut-row"><span>Paste multiple images</span><span class="kbd">Ctrl + V</span></div>
+                  <div class="shortcut-row"><span>Undo / Redo</span><span class="kbd">Ctrl + Z / Y</span></div>
+                  <div class="shortcut-row"><span>Save layout preset</span><span class="kbd">Ctrl + S</span></div>
+                  <div class="shortcut-row"><span>Reorder slots</span><span class="kbd">Drag Slot</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- LAYOUT TAB -->
+            <div id="tab-layout" class="tab-pane">
+              <div class="section-card">
+                <div class="section-title"><span>Quick Sheet Templates</span></div>
+                <div class="tpl-grid">
+                  <button class="tpl-btn" type="button" data-layout-tpl="passport35">Passport 35×45</button>
+                  <button class="tpl-btn" type="button" data-layout-tpl="usvisa51">US Visa 51×51</button>
+                  <button class="tpl-btn" type="button" data-layout-tpl="id30">ID Card 30×40</button>
+                  <button class="tpl-btn" type="button" data-layout-tpl="stamp20">Stamp 20×25</button>
+                  <button class="tpl-btn" type="button" data-layout-tpl="wallet45">Square 45×45</button>
+                  <button class="tpl-btn" type="button" data-layout-tpl="print4x6">4×6 Print Sheet</button>
+                </div>
+              </div>
+
+              <div class="section-card">
+                <div class="section-title">
+                  <span>Paper Size</span>
+                  <div class="segmented">
+                    <button type="button" class="active" data-paper-ori="portrait">Portrait</button>
+                    <button type="button" data-paper-ori="landscape">Landscape</button>
+                  </div>
+                </div>
+                <select id="paper-size-select" class="field-select">
+                  <option value="a4">A4 (210 × 297 mm)</option>
+                  <option value="us-letter">US Letter (8.5 × 11 in)</option>
+                  <option value="a5">A5 (148 × 210 mm)</option>
+                  <option value="a6">A6 (105 × 148 mm)</option>
+                </select>
+                <div>
+                  <div class="field-label">
+                    <span>Paper View Size (Screen)</span>
+                    <span id="paper-zoom-val" class="tabular" style="color:var(--accent-1);">100%</span>
+                  </div>
+                  <input id="paper-zoom-slider" class="slider" type="range" min="25" max="180" step="5" value="100" title="Make paper bigger or smaller on screen (does not affect print size)" />
+                </div>
+                <div>
+                  <div class="field-label">
+                    <span>Paper Background Color</span>
+                    <button id="paper-color-reset" class="mini-action-btn" type="button" title="Reset paper to white">White</button>
+                  </div>
+                  <div class="color-box">
+                    <input id="paper-color-picker" type="color" value="#ffffff" />
+                    <span id="paper-color-hex" class="tabular" style="font-size:11.5px;">#FFFFFF</span>
+                  </div>
+                  <div class="paper-swatches" role="group" aria-label="Paper color presets">
+                    <button class="paper-swatch active" type="button" data-paper-color="#ffffff" title="Classic White" style="background:#ffffff;"></button>
+                    <button class="paper-swatch" type="button" data-paper-color="#fdf6e3" title="Warm Cream" style="background:#fdf6e3;"></button>
+                    <button class="paper-swatch" type="button" data-paper-color="#f1f5f9" title="Soft Pearl" style="background:#f1f5f9;"></button>
+                    <button class="paper-swatch" type="button" data-paper-color="#e0f2fe" title="Sky Blue" style="background:#e0f2fe;"></button>
+                    <button class="paper-swatch" type="button" data-paper-color="#fce7f3" title="Blush Pink" style="background:#fce7f3;"></button>
+                    <button class="paper-swatch" type="button" data-paper-color="#dcfce7" title="Fresh Mint" style="background:#dcfce7;"></button>
+                    <button class="paper-swatch" type="button" data-paper-color="#0f172a" title="Royal Navy" style="background:#0f172a;"></button>
+                    <button class="paper-swatch" type="button" data-paper-color="#020617" title="Pure Black" style="background:#020617;"></button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section-card">
+                <div class="section-title">
+                  <span>Paper Margins (mm)</span>
+                  <span id="printable-readout" class="section-meta">210×297 mm</span>
+                </div>
+                <div class="grid-2">
+                  <label>
+                    <span class="field-label">Up (Top)</span>
+                    <input id="margin-top" class="field-input tabular" type="number" min="0" step="0.5" value="0" />
+                  </label>
+                  <label>
+                    <span class="field-label">Bottom</span>
+                    <input id="margin-bottom" class="field-input tabular" type="number" min="0" step="0.5" value="0" />
+                  </label>
+                  <label>
+                    <span class="field-label">Left</span>
+                    <input id="margin-left" class="field-input tabular" type="number" min="0" step="0.5" value="0" />
+                  </label>
+                  <label>
+                    <span class="field-label">Right</span>
+                    <input id="margin-right" class="field-input tabular" type="number" min="0" step="0.5" value="0" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="section-card">
+                <div class="section-title">
+                  <span>Photo Size</span>
+                  <div class="segmented">
+                    <button type="button" class="active" data-photo-ori="portrait">Portrait</button>
+                    <button type="button" data-photo-ori="landscape">Landscape</button>
+                  </div>
+                </div>
+                <select id="photo-size-select" class="field-select">
+                  <option value="4x6">4×6 in (102×152 mm)</option>
+                  <option value="5x7">5×7 in (127×178 mm)</option>
+                  <option value="9x13">3.5×5 in (90×130 mm)</option>
+                  <option value="30x40">30×40 mm (Passport)</option>
+                  <option value="35x50">35×50 mm (ID/Visa)</option>
+                  <option value="35x45" selected>35×45 mm (ID/Visa)</option>
+                  <option value="4.5">Default (45×45 mm)</option>
+                  <option value="custom">Custom Size (mm)</option>
+                </select>
+                <div id="custom-photo-size-wrap" class="grid-2 hidden">
+                  <label>
+                    <span class="field-label">Width (mm)</span>
+                    <input id="custom-photo-w" class="field-input tabular" type="number" min="5" max="300" step="0.5" value="35" />
+                  </label>
+                  <label>
+                    <span class="field-label">Height (mm)</span>
+                    <input id="custom-photo-h" class="field-input tabular" type="number" min="5" max="300" step="0.5" value="45" />
+                  </label>
+                </div>
+
+                <div>
+                  <div class="field-label">
+                    <span>Gap Spacing</span>
+                    <span id="gap-val" class="tabular" style="color:var(--accent-1);">0.5 mm</span>
+                  </div>
+                  <input id="gap-slider" class="slider" type="range" min="0" max="8" step="0.5" value="0.5" />
+                </div>
+
+                <div>
+                  <label class="field-label" for="layout-select">Grid Layout</label>
+                  <select id="layout-select" class="field-select">
+                    <option value="normal">Normal (Auto-Fit Max)</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                </div>
+
+                <div id="custom-layout-options" class="grid-2 hidden">
+                  <label>
+                    <span class="field-label">Columns</span>
+                    <input id="custom-cols" class="field-input tabular" type="number" min="1" value="6" />
+                  </label>
+                  <label>
+                    <span class="field-label">Rows</span>
+                    <input id="custom-rows" class="field-input tabular" type="number" min="1" value="8" />
+                  </label>
+                </div>
+
+                <label class="switch-row">
+                  <span>Auto-Center Grid on Sheet</span>
+                  <input id="auto-center-checkbox" type="checkbox" />
+                </label>
+
+                <button id="apply-layout-btn" class="btn btn-violet btn-block" type="button">
+                  Apply Layout / Paper / Photo
+                </button>
+              </div>
+            </div>
+
+            <!-- STYLE TAB -->
+            <div id="tab-style" class="tab-pane">
+              <div class="section-card">
+                <div class="section-title">
+                  <span>Border Options</span>
+                  <span id="selected-count-badge" class="section-meta"></span>
+                </div>
+
+                <label class="check-row">
+                  <input id="selection-mode-checkbox" type="checkbox" />
+                  <span>Selection mode (click to select)</span>
+                </label>
+                <label class="check-row">
+                  <input id="show-border-checkbox" type="checkbox" />
+                  <span>Show Image Border on Select</span>
+                </label>
+                <label class="check-row">
+                  <input id="apply-to-all-checkbox" type="checkbox" />
+                  <span>Apply to all photos (overwrite)</span>
+                </label>
+
+                <div class="grid-2">
+                  <button id="select-all-btn" class="btn btn-sm" type="button">Select All</button>
+                  <button id="clear-selection-btn" class="btn btn-sm" type="button">Clear Selection</button>
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <span class="field-label">Border Color</span>
+                    <div class="color-box">
+                      <input id="border-color-picker" type="color" value="#000000" />
+                      <span id="border-color-hex" class="tabular" style="font-size:11.5px;">#000000</span>
+                    </div>
+                  </div>
+                  <label>
+                    <span class="field-label">Width (pt)</span>
+                    <input id="border-width-input" class="field-input tabular" type="number" step="0.1" min="0" max="10" value="1" />
+                  </label>
+                </div>
+
+                <div>
+                  <label class="field-label" for="border-style-select">Border Line Style</label>
+                  <select id="border-style-select" class="field-select">
+                    <option value="solid">Solid Line</option>
+                    <option value="dashed">Dashed Cut Line</option>
+                    <option value="dotted">Dotted Line</option>
+                  </select>
+                </div>
+
+                <button id="apply-border-btn" class="btn btn-primary btn-block" type="button">
+                  Apply Border / Save for Print
+                </button>
+              </div>
+
+              <div class="section-card">
+                <div class="section-title"><span>Print Finishing</span></div>
+                <div>
+                  <div class="field-label">
+                    <span>Corner Radius</span>
+                    <span id="corner-radius-val" class="tabular" style="color:var(--accent-1);">0.0 mm</span>
+                  </div>
+                  <input id="corner-radius-slider" class="slider" type="range" min="0" max="10" step="0.5" value="0" />
+                </div>
+
+                <label class="switch-row">
+                  <span>Precision Scissor Cut Marks</span>
+                  <input id="cut-marks-checkbox" type="checkbox" />
+                </label>
+
+                <div class="grid-2" style="align-items:center;">
+                  <span style="font-size:12px;color:var(--text-secondary);">Cut Mark Color</span>
+                  <select id="cut-mark-color" class="field-select" style="height:32px;">
+                    <option value="#0f172a">Dark Slate</option>
+                    <option value="#64748b">Medium Gray</option>
+                    <option value="#06b6d4">Cyan</option>
+                    <option value="#ef4444">Red</option>
+                  </select>
+                </div>
+
+                <label class="switch-row">
+                  <span>50 mm Scale Calibration Ruler</span>
+                  <input id="calibration-ruler-checkbox" type="checkbox" />
+                </label>
+
+                <label class="switch-row">
+                  <span>Sheet Edge Rulers (mm, Screen)</span>
+                  <input id="sheet-rulers-checkbox" type="checkbox" />
+                </label>
+
+                <label>
+                  <span class="field-label">Sheet Footer Label (optional)</span>
+                  <input id="sheet-label-input" class="field-input" type="text" placeholder="e.g. Passport Set — 2026" />
+                </label>
+              </div>
+            </div>
+
+            <!-- EXPORT TAB -->
+            <div id="tab-export" class="tab-pane">
+              <div class="section-card">
+                <div class="section-title"><span>Screen Preview</span></div>
+                <button id="togglePaperBtn" class="btn btn-block" type="button">Hide Screen Paper</button>
+              </div>
+
+              <div class="section-card">
+                <div class="section-title"><span>Download 300 DPI Sheets</span></div>
+                <div class="grid-2">
+                  <button id="export-jpg-btn" class="btn btn-amber" type="button" disabled>Save JPG</button>
+                  <button id="export-png-btn" class="btn btn-emerald" type="button" disabled>Save PNG</button>
+                </div>
+                <p style="font-size:11.5px;color:var(--text-muted);margin:0;line-height:1.45;">
+                  Exports every sheet directly from your browser at 300 DPI with borders, rounded corners, cut marks, and calibration ruler.
+                </p>
+              </div>
+
+              <div class="section-card">
+                <div class="section-title"><span>Project Layout Presets</span></div>
+                <div class="grid-2">
+                  <button id="save-preset-btn" class="btn btn-sm" type="button">Save JSON</button>
+                  <button id="load-preset-btn" class="btn btn-sm" type="button">Load JSON</button>
+                </div>
+                <p style="font-size:11.5px;color:var(--text-muted);margin:0;line-height:1.45;">
+                  Save and reuse your exact margins, borders, photo sizes, and print settings anytime.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-footer">
+            <button id="print-btn" class="btn btn-primary btn-block" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Print All Photo Sheets
+            </button>
+            <button id="clear-all-btn" class="btn btn-ghost-danger btn-sm btn-block" type="button" disabled>
+              Clear All Photos
+            </button>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- Floating Quick-Action Dock -->
+    <div id="selection-dock" class="dock-wrap selection-dock hidden no-print">
+      <div class="dock">
+        <span id="dock-count" class="dock-zoom-readout" style="color:var(--text-primary);cursor:default;">0 selected</span>
+        <button id="dock-rotate-btn" class="btn btn-sm" type="button">Rotate</button>
+        <button id="dock-dup-btn" class="btn btn-sm btn-emerald" type="button">Duplicate</button>
+        <button id="dock-del-btn" class="btn btn-sm btn-danger" type="button">Delete</button>
+        <button id="dock-clear-btn" class="btn btn-icon btn-sm" type="button" title="Clear selection">✕</button>
+      </div>
+    </div>
+
+    <!-- Floating Zoom Dock -->
+    <div class="dock-wrap no-print">
+      <div class="dock">
+        <button id="zoom-out-btn" class="btn btn-icon btn-sm" type="button" title="Zoom out">−</button>
+        <span id="zoom-readout" class="dock-zoom-readout" title="Click to fit width">100%</span>
+        <button id="zoom-in-btn" class="btn btn-icon btn-sm" type="button" title="Zoom in">+</button>
+        <button id="zoom-fit-btn" class="btn btn-sm btn-primary" type="button" title="Big paper filling left side">Fit Width</button>
+        <button id="zoom-page-btn" class="btn btn-sm" type="button" title="Show full page height">Full Page</button>
+      </div>
+    </div>
+
+    <!-- Drag & Drop Overlay Portal -->
+    <div id="drop-portal" class="drop-portal hidden no-print">
+      <div class="drop-portal-card">
+        <div class="empty-icon-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <h2 style="font-size:20px;font-weight:800;">Drop Photos Anywhere</h2>
+        <p id="drop-portal-sub" style="margin:0;color:var(--accent-1);font-size:13px;font-family:var(--font-mono);">
+          Creates 2 copies per image serially
+        </p>
+      </div>
+    </div>
+
+    <!-- 300 DPI Photo Editor Modal -->
+    <div id="edit-modal" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="modal-card">
+        <div class="modal-accent-bar"></div>
+        <div class="modal-header">
+          <div>
+            <h3 class="modal-title">Photo Editor — Zoom, Straighten &amp; Grade</h3>
+            <div id="editor-sub" class="modal-sub">Output 35 × 45 mm · 300 DPI Max Quality</div>
+          </div>
+          <button id="editor-close-x" class="btn btn-icon" type="button" aria-label="Close editor">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="editor-layout">
+            <div class="editor-left">
+              <input id="editor-direct-file-input" class="hidden" type="file" accept="image/*" />
+              <div id="editor-frame" class="editor-frame" title="Drag to move; scroll or slide to zoom">
+                <img id="editor-img" class="editor-image" src="" alt="edit preview" draggable="false" />
+                <div id="editor-vignette" class="editor-vignette"></div>
+                <div class="editor-guides">
+                  <div></div><div></div><div></div>
+                  <div></div><div></div><div></div>
+                  <div></div><div></div><div></div>
+                </div>
+                <div id="editor-bio-guide" class="bio-guide-overlay hidden">
+                  <div class="bio-oval"><div class="bio-eye-line"></div></div>
+                </div>
+                <button id="editor-empty-prompt" class="editor-empty-prompt hidden" type="button">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Choose Photo to Edit</span>
+                </button>
+              </div>
+              <div class="editor-tools">
+                <button id="ed-choose-file-btn" class="btn btn-sm btn-primary" type="button" title="Pick a photo from your device">Choose Photo</button>
+                <button id="ed-auto-btn" class="btn btn-sm btn-violet" type="button" title="One-click smart light and color balance">Auto Enhance</button>
+              </div>
+              <div class="editor-tools">
+                <button id="ed-rot-left" class="btn btn-sm" type="button" title="Rotate Left 90°">↺ 90°</button>
+                <button id="ed-rot-right" class="btn btn-sm" type="button" title="Rotate Right 90°">↻ 90°</button>
+                <button id="ed-flip-h" class="btn btn-sm" type="button" title="Flip Horizontal">⇄ Flip H</button>
+                <button id="ed-flip-v" class="btn btn-sm" type="button" title="Flip Vertical">⇅ Flip V</button>
+              </div>
+              <div class="editor-tools">
+                <button id="ed-bio-toggle" class="btn btn-sm" type="button" title="Toggle passport face guide">Face Guide</button>
+                <button id="ed-compare-btn" class="btn btn-sm" type="button" title="Hold to view original">Compare</button>
+                <button id="ed-copy-btn" class="btn btn-sm" type="button" title="Copy edited photo to clipboard">Copy</button>
+                <button id="ed-reset" class="btn btn-sm" type="button">Reset</button>
+              </div>
+            </div>
+
+            <div class="editor-controls-col custom-scroll">
+              <div>
+                <div class="field-label"><span>One-Click Light &amp; Color Presets</span></div>
+                <div class="preset-grid">
+                  <button class="preset-chip" type="button" data-editor-preset="original"><span class="preset-dot" style="background:linear-gradient(135deg,#94a3b8,#475569);"></span>Original</button>
+                  <button class="preset-chip" type="button" data-editor-preset="crisp"><span class="preset-dot" style="background:linear-gradient(135deg,#22d3ee,#2563eb);"></span>Crisp</button>
+                  <button class="preset-chip" type="button" data-editor-preset="passport"><span class="preset-dot" style="background:linear-gradient(135deg,#34d399,#0d9488);"></span>Passport</button>
+                  <button class="preset-chip" type="button" data-editor-preset="warm"><span class="preset-dot" style="background:linear-gradient(135deg,#fbbf24,#ea580c);"></span>Warm</button>
+                  <button class="preset-chip" type="button" data-editor-preset="cool"><span class="preset-dot" style="background:linear-gradient(135deg,#38bdf8,#6366f1);"></span>Cool</button>
+                  <button class="preset-chip" type="button" data-editor-preset="vivid"><span class="preset-dot" style="background:linear-gradient(135deg,#e879f9,#7c3aed);"></span>Vivid</button>
+                  <button class="preset-chip" type="button" data-editor-preset="soft"><span class="preset-dot" style="background:linear-gradient(135deg,#fecdd3,#fde68a);"></span>Soft</button>
+                  <button class="preset-chip" type="button" data-editor-preset="cinema"><span class="preset-dot" style="background:linear-gradient(135deg,#f59e0b,#1e293b);"></span>Cinema</button>
+                  <button class="preset-chip" type="button" data-editor-preset="bw"><span class="preset-dot" style="background:linear-gradient(135deg,#e4e4e7,#27272a);"></span>B&amp;W</button>
+                </div>
+              </div>
+
+              <div class="grid-2" style="gap:11px;">
+                <div>
+                  <div class="field-label"><span>Zoom</span><span id="zoom-val" class="tabular">100%</span></div>
+                  <input id="zoom-range" class="slider" type="range" min="50" max="300" value="100" />
+                </div>
+                <div>
+                  <div class="field-label"><span>Straighten</span><span id="angle-val" class="tabular">0°</span></div>
+                  <input id="angle-range" class="slider" type="range" min="-45" max="45" value="0" />
+                </div>
+                <div>
+                  <div class="field-label"><span>Brightness (Light)</span><span id="bright-val" class="tabular">100%</span></div>
+                  <input id="brightness-slider" class="slider" type="range" min="50" max="200" value="100" />
+                </div>
+                <div>
+                  <div class="field-label"><span>Contrast</span><span id="contrast-val" class="tabular">100%</span></div>
+                  <input id="contrast-slider" class="slider" type="range" min="50" max="200" value="100" />
+                </div>
+                <div>
+                  <div class="field-label"><span>Saturation (Color)</span><span id="sat-val" class="tabular">100%</span></div>
+                  <input id="saturation-slider" class="slider" type="range" min="0" max="200" value="100" />
+                </div>
+                <div>
+                  <div class="field-label"><span>Warmth</span><span id="warm-val" class="tabular">0%</span></div>
+                  <input id="warmth-slider" class="slider" type="range" min="0" max="100" value="0" />
+                </div>
+                <div>
+                  <div class="field-label"><span>Color Tint (Hue)</span><span id="hue-val" class="tabular">0°</span></div>
+                  <input id="hue-slider" class="slider" type="range" min="-180" max="180" value="0" />
+                </div>
+                <div>
+                  <div class="field-label"><span>B&amp;W Mix</span><span id="gray-val" class="tabular">0%</span></div>
+                  <input id="grayscale-slider" class="slider" type="range" min="0" max="100" value="0" />
+                </div>
+                <div style="grid-column:span 2;">
+                  <div class="field-label"><span>Edge Vignette</span><span id="vig-val" class="tabular">0%</span></div>
+                  <input id="vignette-slider" class="slider" type="range" min="0" max="100" value="0" />
+                </div>
+              </div>
+
+              <div style="display:flex;gap:7px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border-subtle);">
+                <button id="save-edit-btn" class="btn btn-emerald btn-sm" style="flex:1;" type="button">Save 300 DPI</button>
+                <button id="ed-download-jpg" class="btn btn-amber btn-sm" type="button">JPG</button>
+                <button id="ed-download-png" class="btn btn-sm" type="button">PNG</button>
+                <button id="ed-apply-all-btn" class="btn btn-violet btn-sm" type="button" title="Apply current light and color to every photo on sheet">Apply to All</button>
+              </div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                <button id="replace-btn" class="btn btn-sm" style="flex:1;" type="button">Replace Photo</button>
+                <button id="delete-btn" class="btn btn-danger btn-sm" type="button">Delete</button>
+                <button id="close-modal-btn" class="btn btn-sm" type="button">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Webcam Capture Modal -->
+    <div id="camera-modal" class="modal-overlay hidden no-print" role="dialog" aria-modal="true">
+      <div class="modal-card compact">
+        <div class="modal-accent-bar"></div>
+        <div class="modal-header">
+          <div>
+            <h3 class="modal-title">Live Camera Capture</h3>
+            <div class="modal-sub">Align face inside guide oval before capturing</div>
+          </div>
+          <button id="camera-close-x" class="btn btn-icon" type="button" aria-label="Close camera">✕</button>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="camera-stage">
+            <video id="camera-video" autoplay playsinline muted></video>
+            <div class="bio-guide-overlay">
+              <div class="bio-oval"><div class="bio-eye-line"></div></div>
+            </div>
+          </div>
+          <p id="camera-error" class="camera-error hidden"></p>
+          <div style="display:flex;gap:8px;">
+            <button id="camera-mirror-btn" class="btn" type="button">Mirror</button>
+            <button id="camera-capture-btn" class="btn btn-emerald" style="flex:1;" type="button" disabled>Capture &amp; Add to Sheet</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="shortcuts-modal" class="modal-overlay hidden no-print" role="dialog" aria-modal="true">
+      <div class="modal-card tiny">
+        <div class="modal-accent-bar"></div>
+        <div class="modal-header">
+          <h3 class="modal-title">Keyboard Shortcuts</h3>
+          <button id="shortcuts-close-x" class="btn btn-icon" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="shortcut-list">
+            <div class="shortcut-row"><span>Paste image(s)</span><span class="kbd">Ctrl + V</span></div>
+            <div class="shortcut-row"><span>Undo last change</span><span class="kbd">Ctrl + Z</span></div>
+            <div class="shortcut-row"><span>Redo change</span><span class="kbd">Ctrl + Y</span></div>
+            <div class="shortcut-row"><span>Save layout preset (.json)</span><span class="kbd">Ctrl + S</span></div>
+            <div class="shortcut-row"><span>Delete selected photos</span><span class="kbd">Delete</span></div>
+            <div class="shortcut-row"><span>Close active dialog</span><span class="kbd">Escape</span></div>
+            <div class="shortcut-row"><span>Show this guide</span><span class="kbd">?</span></div>
+          </div>
+          <button id="shortcuts-done-btn" class="btn btn-primary btn-block" type="button">Got it</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal (Persisted in localStorage) -->
+    <div id="settings-modal" class="modal-overlay hidden no-print" role="dialog" aria-modal="true">
+      <div class="modal-card compact">
+        <div class="modal-accent-bar"></div>
+        <div class="modal-header">
+          <div>
+            <h3 class="modal-title">Settings</h3>
+            <div class="modal-sub">Saved automatically in your browser</div>
+          </div>
+          <button id="settings-close-x" class="btn btn-icon" type="button" aria-label="Close settings">✕</button>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:13px;font-weight:600;">Theme Mode</span>
+            <div class="segmented">
+              <button id="set-theme-dark" type="button" class="active">Dark Navy</button>
+              <button id="set-theme-light" type="button">Light Mode</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="field-label">Accent Color</span>
+            <div class="swatch-grid">
+              <button class="accent-swatch active" type="button" data-accent-choice="cyan" title="Electric Cyan" style="background:linear-gradient(135deg,#06b6d4,#3b82f6);"></button>
+              <button class="accent-swatch" type="button" data-accent-choice="violet" title="Neon Violet" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);"></button>
+              <button class="accent-swatch" type="button" data-accent-choice="blue" title="Royal Blue" style="background:linear-gradient(135deg,#3b82f6,#06b6d4);"></button>
+              <button class="accent-swatch" type="button" data-accent-choice="emerald" title="Emerald" style="background:linear-gradient(135deg,#10b981,#06b6d4);"></button>
+              <button class="accent-swatch" type="button" data-accent-choice="rose" title="Cyber Rose" style="background:linear-gradient(135deg,#f43f5e,#8b5cf6);"></button>
+              <button class="accent-swatch" type="button" data-accent-choice="amber" title="Solar Amber" style="background:linear-gradient(135deg,#f59e0b,#ec4899);"></button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label class="switch-row">
+              <span>Animated Background &amp; Transitions</span>
+              <input id="set-animations" type="checkbox" checked />
+            </label>
+            <label class="switch-row">
+              <span>Performance Mode (Zero Blur &amp; Particles)</span>
+              <input id="set-performance" type="checkbox" />
+            </label>
+            <label class="switch-row">
+              <span>Open Sidebar on Launch (Desktop)</span>
+              <input id="set-sidebar-open" type="checkbox" checked />
+            </label>
+            <label class="switch-row">
+              <span>Show Low-DPI Print Quality Warnings</span>
+              <input id="set-dpi-warnings" type="checkbox" checked />
+            </label>
+          </div>
+
+          <div style="padding-top:4px;border-top:1px solid var(--border-subtle);">
+            <div class="field-label">
+              <span>Screen Paper Size (Small / Big)</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span id="set-paper-zoom-val" class="tabular" style="color:var(--accent-1);">100%</span>
+                <button id="set-paper-zoom-auto" class="mini-action-btn" type="button" title="Reset to Fit Width">Auto</button>
+              </div>
+            </div>
+            <input id="set-paper-zoom-slider" class="slider" type="range" min="25" max="180" step="5" value="100" title="Adjust screen paper preview size (exact mm print size stays unchanged)" />
+          </div>
+
+          <div class="grid-2" style="gap:10px;padding-top:4px;border-top:1px solid var(--border-subtle);">
+            <label>
+              <span class="field-label">Default Paper</span>
+              <select id="set-default-paper" class="field-select">
+                <option value="a4">A4</option>
+                <option value="us-letter">US Letter</option>
+                <option value="a5">A5</option>
+                <option value="a6">A6</option>
+              </select>
+            </label>
+            <label>
+              <span class="field-label">Default Photo Size</span>
+              <select id="set-default-photo" class="field-select">
+                <option value="35x45">35×45 mm</option>
+                <option value="30x40">30×40 mm</option>
+                <option value="35x50">35×50 mm</option>
+                <option value="4.5">45×45 mm</option>
+                <option value="4x6">4×6 in</option>
+                <option value="5x7">5×7 in</option>
+                <option value="9x13">3.5×5 in</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            <span class="field-label">Default Duplicate Count</span>
+            <select id="set-default-dup" class="field-select">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="8">8</option>
+              <option value="10">10</option>
+              <option value="12">12</option>
+            </select>
+          </label>
+
+          <div style="display:flex;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border-subtle);">
+            <button id="settings-reset-btn" class="btn btn-ghost-danger btn-sm" type="button">Restore Defaults</button>
+            <button id="settings-done-btn" class="btn btn-primary btn-sm" type="button">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clear All Confirmation Modal -->
+    <div id="clear-modal" class="modal-overlay hidden no-print" role="dialog" aria-modal="true">
+      <div class="modal-card tiny">
+        <div class="modal-accent-bar"></div>
+        <div class="modal-header">
+          <h3 class="modal-title">Clear All Photos?</h3>
+          <button id="clear-close-x" class="btn btn-icon" type="button" aria-label="Cancel">✕</button>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:16px;">
+          <p style="margin:0;font-size:13px;color:var(--text-secondary);line-height:1.5;">
+            This will remove all uploaded photos and reset the undo history on the current sheet.
+          </p>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button id="clear-cancel-btn" class="btn btn-sm" type="button">Cancel</button>
+            <button id="clear-confirm-btn" class="btn btn-danger btn-sm" type="button">Clear All</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+    <script src="./assets/js/settings.js"></script>
+    <script src="./assets/js/solar-system.js"></script>
+    <script src="./assets/js/photo-editor.js"></script>
+    <script src="./assets/js/app.js"></script>
+  </body>
+</html>
