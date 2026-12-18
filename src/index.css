@@ -1,0 +1,433 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #070a14;
+    color: #f1f5f9;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+/* =========================================================
+   60fps Video-Like GPU-Composited Animated Backdrop Layers
+   ========================================================= */
+@keyframes aurora-drift-a {
+  0% {
+    transform: translate3d(-12%, -10%, 0) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(14%, 8%, 0) scale(1.18) rotate(35deg);
+  }
+  66% {
+    transform: translate3d(-4%, 18%, 0) scale(0.95) rotate(-25deg);
+  }
+  100% {
+    transform: translate3d(-12%, -10%, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes aurora-drift-b {
+  0% {
+    transform: translate3d(18%, 12%, 0) scale(1.05) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(-16%, -6%, 0) scale(0.92) rotate(-40deg);
+  }
+  66% {
+    transform: translate3d(8%, -18%, 0) scale(1.22) rotate(28deg);
+  }
+  100% {
+    transform: translate3d(18%, 12%, 0) scale(1.05) rotate(0deg);
+  }
+}
+
+@keyframes aurora-drift-c {
+  0% {
+    transform: translate3d(0%, 16%, 0) scale(0.95);
+  }
+  50% {
+    transform: translate3d(-10%, -14%, 0) scale(1.2);
+  }
+  100% {
+    transform: translate3d(0%, 16%, 0) scale(0.95);
+  }
+}
+
+@keyframes grid-pan {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(44px, 44px, 0);
+  }
+}
+
+@keyframes scan-beam {
+  0% {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.45;
+  }
+  85% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(0, 220%, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-20deg);
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-20deg);
+  }
+}
+
+.aurora-blob-a {
+  animation: aurora-drift-a 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.aurora-blob-b {
+  animation: aurora-drift-b 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.aurora-blob-c {
+  animation: aurora-drift-c 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animated-grid-layer {
+  background-image:
+    linear-gradient(to right, rgba(99, 102, 241, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.14) 1px, transparent 1px);
+  background-size: 44px 44px;
+  animation: grid-pan 9s linear infinite;
+  will-change: transform;
+}
+
+.scan-beam-layer {
+  animation: scan-beam 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Shimmer highlight on primary CTA buttons */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-140%, 0, 0) skewX(-20deg);
+  pointer-events: none;
+}
+
+.btn-shimmer:hover::after {
+  animation: shimmer-sweep 750ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Vibrant custom range sliders */
+input[type="range"].pro-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.45), rgba(34, 211, 238, 0.55));
+  outline: none;
+}
+
+input[type="range"].pro-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #22d3ee, #6366f1);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25), 0 2px 6px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].pro-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.16);
+}
+
+input[type="range"].pro-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #22d3ee, #6366f1);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25), 0 2px 6px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Custom sleek dark scrollbar */
+.pro-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.pro-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pro-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 9999px;
+}
+
+.pro-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.55);
+}
+
+/* Glass panel surface */
+.glass-panel {
+  background: linear-gradient(180deg, rgba(13, 19, 36, 0.9) 0%, rgba(10, 15, 29, 0.94) 100%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.glass-bar {
+  background: rgba(9, 13, 26, 0.86);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Native dark select option styling */
+select.pro-select option {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
+/* Compositor-only micro-animations */
+@keyframes photo-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes modal-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes toast-in {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sheet-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drop-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+}
+
+@keyframes tab-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-photo-pop {
+  animation: photo-pop 240ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-modal-in {
+  animation: modal-in 210ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-toast-in {
+  animation: toast-in 210ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-sheet-enter {
+  animation: sheet-enter 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-drop-pulse {
+  animation: drop-pulse 1.3s ease-in-out infinite;
+}
+
+.animate-tab-fade {
+  animation: tab-fade 190ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob-a,
+  .aurora-blob-b,
+  .aurora-blob-c,
+  .animated-grid-layer,
+  .scan-beam-layer,
+  .animate-photo-pop,
+  .animate-modal-in,
+  .animate-toast-in,
+  .animate-sheet-enter,
+  .animate-drop-pulse,
+  .animate-tab-fade {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
+   Exact Millimeter Physical Printing Styles
+   ========================================================= */
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-scroll-reset {
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+  }
+
+  .print-scale-reset {
+    transform: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    display: block !important;
+  }
+
+  .print-sheet-wrapper {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .print-sheet-wrapper:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+    border-radius: 0 !important;
+    animation: none !important;
+  }
+
+  .print-box {
+    background: #ffffff !important;
+    outline: none !important;
+    box-shadow: none !important;
+    cursor: default !important;
+    animation: none !important;
+  }
+
+  .print-box-empty-label {
+    display: none !important;
+  }
+
+  .print-photo-img {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
