@@ -1,4 +1,4 @@
-# PhotoSheet Pro
+# PhotoSheet-Pro
 
 A fast, free, unlimited, offline-capable passport, ID, and photo print sheet maker built with **pure vanilla HTML, CSS, and JavaScript** — zero build command, zero external APIs, zero server required.
 
