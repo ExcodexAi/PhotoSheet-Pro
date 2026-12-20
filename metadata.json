@@ -1,0 +1,6 @@
+{
+  "name": "PhotoSheet Pro",
+  "description": "Fast, free, offline-capable passport, ID, and photo print sheet layout maker with exact millimeter printing, 300 DPI editor, webcam capture, borders, cut marks, and drag-and-drop.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

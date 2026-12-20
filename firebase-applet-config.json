@@ -1,0 +1,12 @@
+{
+  "projectId": "photosheet-pro",
+  "appId": "1:208925252408:web:43848f9b514605d87c7fcd",
+  "apiKey": "AIzaSyAtFVrk2So-pwzgQaicvhnh8OyHhjH_idI",
+  "authDomain": "photosheet-pro.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "photosheet-pro.firebasestorage.app",
+  "messagingSenderId": "208925252408",
+  "measurementId": "G-HL2LLZTY3K",
+  "oAuthClientId": "",
+  "recaptchaSiteKey": ""
+}
